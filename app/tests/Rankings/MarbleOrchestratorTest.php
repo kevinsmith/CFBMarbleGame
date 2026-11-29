@@ -124,18 +124,19 @@ final class MarbleOrchestratorTest extends TestCase
     public function testConferenceChampionshipGamesAreExcludedFromInitialMarbleScheduleBonus(): void
     {
         [$texas, $ohioState] = self::makeTexasOhioStatePair();
-        $games = [TeamGameFactory::game(10, 15, $texas, $ohioState)];
+        $games = [TeamGameFactory::game(10, 14, $texas, $ohioState, conferenceChampionship: true)];
 
         $rankedTeams = $this->makeOrchestrator()->getRankedTeams(1, [$texas, $ohioState], $games);
 
         self::assertSame(['Ohio State' => 100, 'Texas' => 100], self::marbleCountsByName($rankedTeams));
 
-        [$texasWeekOne, $ohioStateWeekOne] = self::makeTexasOhioStatePair();
-        $weekOneGames = [TeamGameFactory::game(11, 1, $texasWeekOne, $ohioStateWeekOne)];
+        // A regular season game in the last week still counts, such as Army-Navy after the championship games.
+        [$texasLateSeason, $ohioStateLateSeason] = self::makeTexasOhioStatePair();
+        $lateSeasonGames = [TeamGameFactory::game(11, 15, $texasLateSeason, $ohioStateLateSeason)];
 
-        $rankedTeamsWithWeekOneGame = $this->makeOrchestrator()->getRankedTeams(1, [$texasWeekOne, $ohioStateWeekOne], $weekOneGames);
+        $rankedTeamsWithLateSeasonGame = $this->makeOrchestrator()->getRankedTeams(1, [$texasLateSeason, $ohioStateLateSeason], $lateSeasonGames);
 
-        self::assertSame(['Ohio State' => 110, 'Texas' => 110], self::marbleCountsByName($rankedTeamsWithWeekOneGame));
+        self::assertSame(['Ohio State' => 110, 'Texas' => 110], self::marbleCountsByName($rankedTeamsWithLateSeasonGame));
     }
 
     /** @return array{Team, Team} */

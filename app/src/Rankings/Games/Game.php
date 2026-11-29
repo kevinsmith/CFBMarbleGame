@@ -16,6 +16,7 @@ final readonly class Game
         public int $weekNumber,
         public int $season,
         public bool $neutralSite,
+        public bool $conferenceChampionship,
         public Team $homeTeam,
         public Team $awayTeam,
         public Winner|null $winner,

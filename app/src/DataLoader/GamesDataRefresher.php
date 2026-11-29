@@ -19,6 +19,7 @@ use Throwable;
 use function count;
 use function in_array;
 use function json_decode;
+use function str_contains;
 
 use const JSON_THROW_ON_ERROR;
 
@@ -67,6 +68,7 @@ use const JSON_THROW_ON_ERROR;
  *     date: DateTimeImmutable,
  *     week_number: int,
  *     neutral_site: int,
+ *     conference_championship: int,
  *     completed: bool,
  *     home_team_cfbd_id: int,
  *     away_team_cfbd_id: int,
@@ -144,6 +146,8 @@ final readonly class GamesDataRefresher
                 'date' => $gameDate,
                 'week_number' => (int) $game['week'],
                 'neutral_site' => (int) $game['neutralSite'],
+                // CFBD names each conference championship game in the notes, such as "Edward Jones Big 12 Championship".
+                'conference_championship' => (int) str_contains($game['notes'] ?? '', 'Championship'),
                 'completed' => $game['completed'],
                 'home_team_cfbd_id' => (int) $game['homeId'],
                 'away_team_cfbd_id' => (int) $game['awayId'],
@@ -247,13 +251,14 @@ final readonly class GamesDataRefresher
             $this->pdo->beginTransaction();
 
             $stmt = $this->pdo->prepare(<<<'SQL'
-            INSERT INTO games (date, week_number, season, neutral_site, home_team_id, away_team_id, winner, cfbd_id)
-                VALUES (:date, :week_number, :season, :neutral_site, :home_team_id, :away_team_id, :winner, :cfbd_id)
+            INSERT INTO games (date, week_number, season, neutral_site, conference_championship, home_team_id, away_team_id, winner, cfbd_id)
+                VALUES (:date, :week_number, :season, :neutral_site, :conference_championship, :home_team_id, :away_team_id, :winner, :cfbd_id)
             ON CONFLICT(cfbd_id) DO UPDATE SET
                 date = :date,
                 week_number = :week_number,
                 season = :season,
                 neutral_site = :neutral_site,
+                conference_championship = :conference_championship,
                 home_team_id = :home_team_id,
                 away_team_id = :away_team_id,
                 winner = :winner,
@@ -277,6 +282,7 @@ final readonly class GamesDataRefresher
                     'week_number' => $game['week_number'],
                     'season' => $year,
                     'neutral_site' => $game['neutral_site'],
+                    'conference_championship' => $game['conference_championship'],
                     'home_team_id' => $homeTeamId,
                     'away_team_id' => $awayTeamId,
                     'winner' => $this->determineWinner($game)?->value,

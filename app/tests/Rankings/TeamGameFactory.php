@@ -38,6 +38,7 @@ final class TeamGameFactory
         bool $neutralSite = false,
         string $date = '2025-09-01T00:00:00Z',
         int $season = 2025,
+        bool $conferenceChampionship = false,
     ): Game {
         return new Game(
             GameId::fromDatabase($id),
@@ -45,6 +46,7 @@ final class TeamGameFactory
             $weekNumber,
             $season,
             $neutralSite,
+            $conferenceChampionship,
             $homeTeam,
             $awayTeam,
             $winner,

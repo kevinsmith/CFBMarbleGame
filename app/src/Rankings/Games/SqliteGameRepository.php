@@ -25,7 +25,7 @@ final readonly class SqliteGameRepository implements GameRepository
     public function getGames(int $season): array
     {
         $query = $this->pdo->prepare(
-            'SELECT id, date, week_number, season, neutral_site, home_team_id, away_team_id, winner
+            'SELECT id, date, week_number, season, neutral_site, conference_championship, home_team_id, away_team_id, winner
              FROM games WHERE season = :season',
         );
 
@@ -40,7 +40,7 @@ final readonly class SqliteGameRepository implements GameRepository
         // Load all teams to build up the cache in the team repository
         $this->teamRepository->getTeams();
 
-        /** @var array{id: int, date: string, week_number: int, season: int, neutral_site: int, home_team_id: int, away_team_id: int, winner: ?string} $row */
+        /** @var array{id: int, date: string, week_number: int, season: int, neutral_site: int, conference_championship: int, home_team_id: int, away_team_id: int, winner: ?string} $row */
         foreach ($query as $row) {
             $gameDate = DateTimeImmutable::createFromFormat(DateFormat::SQLITE, $row['date']);
 
@@ -60,6 +60,7 @@ final readonly class SqliteGameRepository implements GameRepository
                 (int) $row['week_number'],
                 (int) $row['season'],
                 (bool) $row['neutral_site'],
+                (bool) $row['conference_championship'],
                 $this->teamRepository->getTeam(TeamId::fromDatabase($row['home_team_id'])),
                 $this->teamRepository->getTeam(TeamId::fromDatabase($row['away_team_id'])),
                 $winner,

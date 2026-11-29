@@ -198,6 +198,24 @@ final class GamesDataRefresherTest extends TestCase
         self::assertSame(1, $games[0]['neutral_site']);
     }
 
+    public function testGamesWithChampionshipNotesAreStoredAsConferenceChampionships(): void
+    {
+        $this->makeRefresher([
+            self::cfbdGame(['id' => 401000001, 'notes' => 'Edward Jones Big 12 Championship']),
+            self::cfbdGame(['id' => 401000002, 'notes' => 'Aer Lingus College Football Classic']),
+            self::cfbdGame(['id' => 401000003, 'notes' => null]),
+        ])->pullAndStoreFreshData(2026);
+
+        self::assertSame(
+            [
+                ['cfbd_id' => 401000001, 'conference_championship' => 1],
+                ['cfbd_id' => 401000002, 'conference_championship' => 0],
+                ['cfbd_id' => 401000003, 'conference_championship' => 0],
+            ],
+            $this->fetchAll('SELECT cfbd_id, conference_championship FROM games ORDER BY cfbd_id'),
+        );
+    }
+
     public function testSamHoustonHomeGamesAreForcedOffNeutralSite(): void
     {
         $samHoustonIds = [401757224, 401757279, 401757284, 401757300, 401757311];

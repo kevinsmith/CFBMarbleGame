@@ -59,7 +59,7 @@ final class SqliteGameRepositoryTest extends TestCase
         $this->insertTeam(2, 'Oklahoma', 'FBS', 'Big 12');
         $this->insertGame(10, '2025-09-06T19:00:00Z', 1, 0, 1, 2, 'home');
         $this->insertGame(11, '2025-09-13T16:00:00Z', 2, 1, 2, 1, null);
-        $this->insertGame(12, '2025-09-20T19:00:00Z', 3, 0, 1, 2, 'away');
+        $this->insertGame(12, '2025-09-20T19:00:00Z', 3, 0, 1, 2, 'away', conferenceChampionship: 1);
 
         $games = $this->repository->getGames(2025);
 
@@ -69,6 +69,7 @@ final class SqliteGameRepositoryTest extends TestCase
         self::assertSame('2025-09-06T19:00:00Z', $games[0]->date->format(DateFormat::SQLITE));
         self::assertSame(1, $games[0]->weekNumber);
         self::assertFalse($games[0]->neutralSite);
+        self::assertFalse($games[0]->conferenceChampionship);
         self::assertSame(1, $games[0]->homeTeam->id->id);
         self::assertSame('Texas', $games[0]->homeTeam->teamName);
         self::assertSame(2, $games[0]->awayTeam->id->id);
@@ -80,6 +81,7 @@ final class SqliteGameRepositoryTest extends TestCase
         self::assertNull($games[1]->winner);
         self::assertSame(12, $games[2]->id->id);
         self::assertSame(Winner::Away, $games[2]->winner);
+        self::assertTrue($games[2]->conferenceChampionship);
     }
 
     public function testGetGamesUsesTheCachedTeamInstancesForHomeAndAway(): void
@@ -153,10 +155,11 @@ final class SqliteGameRepositoryTest extends TestCase
         int $awayTeamId,
         string|null $winner,
         int $season = 2025,
+        int $conferenceChampionship = 0,
     ): void {
         $statement = $this->pdo->prepare(
-            'INSERT INTO games (id, date, week_number, season, neutral_site, home_team_id, away_team_id, winner)
-             VALUES (:id, :date, :week_number, :season, :neutral_site, :home_team_id, :away_team_id, :winner)',
+            'INSERT INTO games (id, date, week_number, season, neutral_site, conference_championship, home_team_id, away_team_id, winner)
+             VALUES (:id, :date, :week_number, :season, :neutral_site, :conference_championship, :home_team_id, :away_team_id, :winner)',
         );
         $statement->execute([
             'id' => $id,
@@ -164,6 +167,7 @@ final class SqliteGameRepositoryTest extends TestCase
             'week_number' => $weekNumber,
             'season' => $season,
             'neutral_site' => $neutralSite,
+            'conference_championship' => $conferenceChampionship,
             'home_team_id' => $homeTeamId,
             'away_team_id' => $awayTeamId,
             'winner' => $winner,

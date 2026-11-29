@@ -119,7 +119,7 @@ final readonly class MarbleOrchestrator
 
         // Filter out conference championships
         $games = array_filter($games, static function (Game $game): bool {
-            return $game->weekNumber !== 15;
+            return ! $game->conferenceChampionship;
         });
 
         foreach ($this->getOpponents($team, $games) as $opponent) {
