@@ -196,6 +196,18 @@ final class MarbleOrchestratorTest extends TestCase
         self::assertSame(['Oklahoma' => 132, 'Texas' => 88], self::marbleCountsByName($rankedTeams));
     }
 
+    public function testConferenceChampionshipAtHomeSiteTransfersTwentyPercentToAwayWinner(): void
+    {
+        $liberty = TeamGameFactory::team(1, 'Liberty', conference: Conference::ConferenceUSA);
+        $jacksonvilleState = TeamGameFactory::team(2, 'Jacksonville State', conference: Conference::ConferenceUSA);
+
+        $games = [TeamGameFactory::game(10, 14, $liberty, $jacksonvilleState, Winner::Away, conferenceChampionship: true)];
+
+        $rankedTeams = $this->makeOrchestrator()->getRankedTeams(15, [$liberty, $jacksonvilleState], $games);
+
+        self::assertSame(['Jacksonville State' => 120, 'Liberty' => 80], self::marbleCountsByName($rankedTeams));
+    }
+
     public function testFbsWinOverFcsOpponentTransfersNothing(): void
     {
         $texas = TeamGameFactory::team(1, 'Texas', conference: Conference::SEC);

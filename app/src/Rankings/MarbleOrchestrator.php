@@ -296,7 +296,8 @@ final readonly class MarbleOrchestrator
             return 0.25;
         }
 
-        if ($game->neutralSite) {
+        // Rule 2 scores a conference championship as a neutral site game, also when a team plays it at home.
+        if ($game->neutralSite || $game->conferenceChampionship) {
             return 0.2;
         }
 
